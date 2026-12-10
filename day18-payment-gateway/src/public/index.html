@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"></script>
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>RazorPay Payment Gateway</h1>
+    <button id="payButton">Pay Now</button>
+
+    <script>
+      async function payNow() {
+        const response = await axios.post(
+          "http://localhost:3000/api/payments/6acf5fedc7fe5efd6899d0be/order",
+        );
+        const { data } = response;
+
+        // Step 6: open Razorpay Checkout for that order
+        const rzp = new window.Razorpay({
+            
+          key: data.keyId,
+          order_id: data.orderId,
+          amount: data.amount * 100,
+          currency: data.currency,
+          name: "Kapda Co.",
+          description: "Payment for Order " + data.orderId,
+
+          // Step 9: Razorpay calls this with the three values
+          handler: async function (response) {
+          
+            await axios.post("http://localhost:3000/api/payments/verify", {
+              orderId : data.razorpay_order_id, 
+              paymentId: response.razorpay_payment_id, 
+              signature : response.razorpay_signature
+            }) ; 
+
+            console.log("RazorPay Response :- ", response);
+            
+          },
+        });
+
+          rzp.open();
+      }
+
+      document.getElementById("payButton").addEventListener("click", payNow) ; 
+
+    </script>
+  </body>
+</html>
