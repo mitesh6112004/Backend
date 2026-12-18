@@ -5,7 +5,10 @@ services:
     ports:
      - "8080:3000"  
     networks:
-     - production 
+     - production
+    environment:
+     - MONGO_URL=mongodb://mongo:27017
+     - REDIS_URL=redis://redis:6379  
 
   mongo :    
     image: mongo:9
