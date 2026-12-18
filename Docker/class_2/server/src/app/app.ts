@@ -1,15 +1,17 @@
-import express from "express"
-import morgan from "morgan"
+import express from "express";
+import morgan from "morgan";
 import sendResponse from "../utils/response.utils.js";
+import notesRouter from "../routes/note.routes.js";
 
 const app = express();
 
-app.use(express.json());
 app.use(morgan("dev"));
+app.use(express.json());
 
-app.get("/api/health",(req,res)=> {
-    sendResponse(res,200,"OK")
-})
+app.get("/api/health", (req, res) => {
+  sendResponse(res, 200, "OK");
+});
 
+app.use("/api/notes", notesRouter);
 
 export default app;
